@@ -1,0 +1,158 @@
+use exercicio13
+go
+
+select data,idCarro, distanciaPercorrida
+from viagem
+where data >= '2022-05-10'
+order by data desc
+
+
+--1)
+
+select car.id, car.modelo, SUM(vgm.distanciaPercorrida) AS distancia_total
+from carro car
+join viagem  vgm
+on car.id=vgm.idCarro
+join empresa emp
+on car.idEmpresa=emp.id
+where emp.nome=  'Empresa 2'
+group by car.id, car.modelo, emp.nome
+order by Distancia_total desc;
+----//
+
+
+--- 2)
+
+select emp.nome, SUM (vgm.distanciaPercorrida) As distancia_total
+from empresa emp
+join carro car
+on car.idEmpresa=emp.id
+join viagem vgm 
+on vgm.idCarro=car.id
+group by emp.nome
+having SUM (vgm.distanciaPercorrida) >= 50000
+order by distancia_total asc; 
+----///
+
+---3)
+
+select emp.nome, SUM (vgm.distanciaPercorrida) As distancia_total,
+round(avg(vgm.distanciaPercorrida),2) AS mediaDist
+from empresa emp
+join carro car
+on car.idEmpresa=emp.id
+join viagem vgm
+on vgm.idCarro=car.id
+group by emp.nome
+order by mediaDist asc;
+-----///
+
+--- 4)
+
+select emp.nome, max (vgm.distanciaPercorrida) as MaiorDistancia
+from empresa emp
+join carro car on car.idEmpresa=emp.id
+join viagem vgm on vgm.idCarro=car.id
+group by emp.nome;
+-----///
+
+---5)
+
+select emp.nome, count( car.idEmpresa) as QtdVeiculos
+from empresa emp
+join carro car 
+on car.idEmpresa=emp.id
+group by emp.nome
+having count(car.idEmpresa) >= 3
+order by QtdVeiculos desc;
+-----///
+
+
+
+--6)
+
+select emp.nome, count (car.idEmpresa) as QtdVeiculos
+from empresa emp
+left join carro car 
+on car.idEmpresa=emp.id
+group by emp.nome
+having count(car.idEmpresa) <1
+order by emp.nome;
+----//
+
+--7) 
+
+select car.marca, car.modelo, count(vgm.distanciaPercorrida) AS QntViagens
+from carro car
+left join viagem vgm on car.id=vgm.idCarro
+group by car.marca, car.modelo
+having sum(vgm.distanciaPercorrida) <=0
+order by QntViagens asc;
+------///
+
+---8) 
+
+select car.marca, car.modelo, emp.nome, count (car.id) as QntViagens
+from carro car
+join viagem vgm on vgm.idCarro=car.id
+join empresa emp on emp.id=car.idEmpresa
+group by car.marca, car.modelo, emp.nome
+order by QntViagens asc, emp.nome desc;
+-----///
+
+---9)
+
+select emp.nome, car.marca, car.modelo, vgm.distanciaPercorrida, 
+CASE 
+WHEN (vgm.distanciaPercorrida < 1000 )
+THEN sum (vgm.distanciaPercorrida * 10.00)
+ELSE sum (vgm.distanciaPercorrida * 15.00)
+END AS valor_total
+from viagem vgm 
+join carro car on car.id= vgm.idCarro
+join empresa emp on emp.id=car.idEmpresa
+group by emp.nome, car.marca, car.modelo, vgm.distanciaPercorrida;
+
+-----------////
+
+
+---10)
+
+select emp.nome, round(avg(vgm.distanciaPercorrida),2) AS mediaDist
+from empresa emp
+join carro car on car.idEmpresa=emp.id
+join viagem vgm on vgm.idCarro=car.id
+group by emp.nome
+order by mediaDist asc;
+----///
+
+
+--- 11)
+
+SELECT car.marca, car.modelo, emp.nome, vgm.data
+FROM carro car
+JOIN empresa emp ON car.idEmpresa = emp.id
+JOIN viagem vgm ON vgm.idCarro = car.id
+WHERE vgm.data = (SELECT MAX(data) FROM viagem);
+
+
+------------ ///
+
+--12)
+
+SELECT
+    carro.modelo,
+    carro.marca,
+    empresa.nome,
+    DATEDIFF(DAY, viagem.data, '2023-01-01') as qtd_dias_viagem
+FROM carro
+INNER JOIN empresa ON empresa.id = carro.idEmpresa
+INNER JOIN viagem ON viagem.idCarro = carro.id 
+WHERE DATEDIFF(MONTH, viagem.data, '2023-01-01') <= 3
+ORDER BY qtd_dias_viagem ASC, carro.marca ASC, carro.modelo ASC, empresa.nome ASC;
+
+
+
+SELECT * FROM carro
+SELECT * FROM empresa
+SELECT * FROM viagem  
